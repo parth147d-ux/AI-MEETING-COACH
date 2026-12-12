@@ -10,7 +10,10 @@
 ![Librosa](https://img.shields.io/badge/Librosa-Acoustic%20DSP-1F77B4?style=flat)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Diarization%20%26%20NLP-F7931E?style=flat&logo=scikitlearn&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-7--Tab%20Dashboard-FF4B4B?style=flat&logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/Unittest-26%20Passed-2EA44F?style=flat)
+
+**Live Deployment:** Deploy on [Streamlit Community Cloud](https://share.streamlit.io/?repository=https://github.com/parth147d-ux/AI-MEETING-COACH&branch=main&mainModule=app.py) *(or replace with your live `.streamlit.app` / Render URL once deployed)*
 
 </div>
 
@@ -136,6 +139,13 @@ pip install opencv-python-headless scipy python-bidi PyYAML ninja
 
 # Run headless CLI report generator
 .\venv\Scripts\python.exe cli.py path\to\meeting.wav --ai-provider auto --out-dir data\reports
+```
+
+### Docker Deployment
+```bash
+cp .env.example .env
+docker compose up --build -d
+# App runs on http://localhost:8501
 ```
 
 ---
