@@ -1,0 +1,38 @@
+# Core ML & Audio/Video Processing
+torch
+torchvision
+torchaudio
+openai-whisper
+transformers
+sentence-transformers
+librosa
+soundfile
+numpy
+pandas
+scikit-learn
+pillow
+ffmpeg-python
+tqdm
+
+# Web UI, Charts, Config & HTTP
+streamlit
+altair
+requests
+python-dotenv
+
+# Bundled FFmpeg binary (ensures FFmpeg works on Windows without manual PATH setup)
+imageio-ffmpeg
+
+# Optional: Neural Speaker Diarization (requires HuggingFace token for pyannote/speaker-diarization-3.1)
+# pyannote.audio
+
+# Offline Visual OCR & Posture/Gaze Analysis
+# Note: Install easyocr with `--no-deps` if using CUDA PyTorch so torch+cu118 is preserved.
+easyocr
+mediapipe
+opencv-python-headless
+scikit-image
+python-bidi
+Shapely
+pyclipper
+ninja

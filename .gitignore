@@ -1,0 +1,23 @@
+# Python & Virtual Environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment Secrets
+.env
+
+# Runtime Uploads, Extracted Frames, Reports & Cached Models
+data/uploads/
+data/frames/
+data/slides/
+data/reports/
+models/mediapipe/*.task
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
