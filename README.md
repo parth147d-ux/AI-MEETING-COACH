@@ -9,11 +9,11 @@
 ![Whisper](https://img.shields.io/badge/OpenAI%20Whisper-ASR-412991?style=flat)
 ![Librosa](https://img.shields.io/badge/Librosa-Acoustic%20DSP-1F77B4?style=flat)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Diarization%20%26%20NLP-F7931E?style=flat&logo=scikitlearn&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-7--Tab%20Dashboard-FF4B4B?style=flat&logo=streamlit&logoColor=white)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://ai-meeting-coach-hohoho.streamlit.app/)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/Unittest-26%20Passed-2EA44F?style=flat)
 
-**Live Deployment:** Deploy on [Streamlit Community Cloud](https://share.streamlit.io/?repository=https://github.com/parth147d-ux/AI-MEETING-COACH&branch=main&mainModule=app.py) *(or replace with your live `.streamlit.app` / Render URL once deployed)*
+**Live Deployment:** [https://ai-meeting-coach-hohoho.streamlit.app/](https://ai-meeting-coach-hohoho.streamlit.app/)
 
 </div>
 
