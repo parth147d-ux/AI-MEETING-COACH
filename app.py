@@ -34,6 +34,20 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+    div[data-testid="stMetric"] {
+        background-color: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_data(ttl=20, show_spinner=False)
 def _cached_ffmpeg_status() -> Dict[str, Any]:
@@ -403,7 +417,15 @@ if results:
         if ai_coaching.get("enabled"):
             st.success(f"AI Coaching active via **{ai_coaching.get('provider')}** (`{ai_coaching.get('model')}`).")
         else:
-            st.info(f"Offline deterministic coaching active ({ai_coaching.get('reason', 'AI provider off')}).")
+            cnn_ac = results.get("cnn_signals", {}).get("acoustic", {})
+            cnn_note = (
+                f" | PyTorch 1D-CNN Acoustic Style: `{cnn_ac.get('delivery_style')}` (conf {cnn_ac.get('confidence')})"
+                if cnn_ac.get("enabled")
+                else ""
+            )
+            st.info(
+                f"Offline CNN + deterministic coaching active ({ai_coaching.get('reason', 'AI provider off')}{cnn_note})."
+            )
 
         col_s, col_p = st.columns(2)
         with col_s:
@@ -720,5 +742,5 @@ if results:
             for idx, kf in enumerate(kf_paths):
                 cols[idx % len(cols)].image(kf, width="stretch")
 
-        with st.expander("Pipeline Latency & Hardware Telemetry"):
-            st.json(telemetry)
+        with st.expander("Pipeline Latency, CNN Signals & Hardware Telemetry"):
+            st.json({"telemetry": telemetry, "cnn_signals": results.get("cnn_signals", {})})

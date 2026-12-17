@@ -15,6 +15,10 @@ from PIL import Image
 
 from src.analysis.filler_detection import detect_fillers
 from src.analysis.speech_metrics import compute_speech_metrics
+from src.audio.cnn_classifier import (
+    classify_acoustic_delivery_cnn,
+    classify_visual_frames_cnn,
+)
 from src.audio.diarization import estimate_speaker_turns
 from src.audio.features import extract_audio_features
 from src.audio.preprocess import extract_audio_to_wav, load_audio
@@ -117,6 +121,23 @@ class TestVisualAnalysis(unittest.TestCase):
             self.assertTrue(res["available"])
             self.assertEqual(res["frames_analyzed"], 2)
             self.assertEqual(len(res["scene_changes"]), 1)
+
+            vcnn = classify_visual_frames_cnn([{"path": p2}], prefer_gpu=False)
+            self.assertTrue(vcnn["enabled"])
+            self.assertEqual(vcnn["model_type"], "pytorch-2d-cnn")
+
+    def test_acoustic_cnn_classifier(self) -> None:
+        sr = 16000
+        t = np.linspace(0, 1.0, sr, endpoint=False)
+        audio = (0.3 * np.sin(2 * np.pi * 180.0 * t)).astype(np.float32)
+        res = classify_acoustic_delivery_cnn(
+            audio,
+            sr=sr,
+            audio_features={"expressiveness_score": 70.0, "speech_ratio": 0.75, "long_pause_count": 0},
+            prefer_gpu=False,
+        )
+        self.assertTrue(res["enabled"])
+        self.assertEqual(res["delivery_style"], "assertive_expressive")
 
 
 class TestNLPRewriterPipelineAndCLI(unittest.TestCase):

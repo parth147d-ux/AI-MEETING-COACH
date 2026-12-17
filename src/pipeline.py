@@ -10,6 +10,10 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 from src.analysis.filler_detection import detect_fillers
 from src.analysis.speech_metrics import compute_speech_metrics
+from src.audio.cnn_classifier import (
+    classify_acoustic_delivery_cnn,
+    classify_visual_frames_cnn,
+)
 from src.audio.diarization import estimate_speaker_turns
 from src.audio.features import extract_audio_features
 from src.audio.preprocess import extract_audio_to_wav, load_audio, transcribe_audio
@@ -87,7 +91,10 @@ def analyze_media(
         _notify(progress_callback, 0.18, "Extracting acoustic & prosodic DSP features...")
         t0 = time.perf_counter()
         audio_features = extract_audio_features(audio, sr=sr)
-        timings_ms["acoustic_dsp_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        acoustic_cnn = classify_acoustic_delivery_cnn(
+            audio, sr=sr, audio_features=audio_features, prefer_gpu=prefer_gpu
+        )
+        timings_ms["acoustic_dsp_cnn_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
         _notify(progress_callback, 0.30, f"Transcribing with Whisper ({whisper_model} on {device.upper()})...")
         t0 = time.perf_counter()
@@ -117,6 +124,7 @@ def analyze_media(
         timings_ms["speaker_coach_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
         visual_analysis: Dict[str, Any] = {"available": False}
+        visual_cnn: Dict[str, Any] = {"enabled": False, "dominant_scene": "unavailable"}
         vlm_feedback: Dict[str, Any] = {"enabled": False, "visual_coaching": ""}
         posture_analysis: Dict[str, Any] = {"enabled": False, "status": "skipped", "reason": "Audio-only or disabled."}
         video_frames: List[Dict[str, Any]] = []
@@ -131,6 +139,8 @@ def analyze_media(
                 output_dir=out_frames,
             )
             video_frames = visual_analysis.get("frames", [])
+            if video_frames:
+                visual_cnn = classify_visual_frames_cnn(video_frames, prefer_gpu=prefer_gpu)
             timings_ms["visual_analysis_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
             if enable_mediapipe and video_frames:
@@ -164,6 +174,8 @@ def analyze_media(
         visual_analysis=visual_analysis,
         vlm_feedback=vlm_feedback,
         posture_analysis=posture_analysis,
+        acoustic_cnn=acoustic_cnn,
+        visual_cnn=visual_cnn,
         video_frames=video_frames,
         slide_image_paths=slide_image_paths,
         enable_ocr=enable_ocr,
@@ -184,6 +196,8 @@ def analyze_transcript_bundle(
     visual_analysis: Optional[Dict[str, Any]] = None,
     vlm_feedback: Optional[Dict[str, Any]] = None,
     posture_analysis: Optional[Dict[str, Any]] = None,
+    acoustic_cnn: Optional[Dict[str, Any]] = None,
+    visual_cnn: Optional[Dict[str, Any]] = None,
     video_frames: Optional[Sequence[Dict[str, Any]]] = None,
     slide_image_paths: Optional[Sequence[Union[str, Path]]] = None,
     enable_ocr: bool = False,
@@ -290,6 +304,10 @@ def analyze_transcript_bundle(
         "summary_data": summary_data,
         "action_items": action_items,
         "visual_analysis": visual,
+        "cnn_signals": {
+            "acoustic": acoustic_cnn or {"enabled": False, "model_type": "pytorch-1d-cnn"},
+            "visual": visual_cnn or {"enabled": False, "model_type": "pytorch-2d-cnn"},
+        },
         "ocr_analysis": ocr_result,
         "posture_analysis": posture,
         "ai_coaching": ai_coaching,

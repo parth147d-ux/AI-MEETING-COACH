@@ -62,43 +62,49 @@ class AppSettings:
 
     @property
     def has_gemini_key(self) -> bool:
-        return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+        return bool(_get_secret_or_env("GEMINI_API_KEY"))
 
     @property
     def has_hf_token(self) -> bool:
-        return bool(
-            (
-                os.environ.get("HF_TOKEN")
-                or os.environ.get("PYANNOTE_AUTH_TOKEN")
-                or ""
-            ).strip()
-        )
+        return bool(_get_secret_or_env("HF_TOKEN") or _get_secret_or_env("PYANNOTE_AUTH_TOKEN"))
+
+
+def _get_secret_or_env(key: str, default: str = "") -> str:
+    """Read config from os.environ first, then Streamlit st.secrets if available."""
+    val = os.environ.get(key, "").strip()
+    if val:
+        return val
+    try:
+        import streamlit as st
+
+        secret_val = st.secrets.get(key, "")
+        if secret_val is not None:
+            return str(secret_val).strip()
+    except Exception:
+        pass
+    return default
 
 
 def get_settings() -> AppSettings:
     """Load .env (if present) and return current AppSettings without exposing secrets."""
     load_env_file()
     return AppSettings(
-        ai_provider=os.environ.get("AI_PROVIDER", "auto").strip().lower(),
-        gemini_model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip(),
-        ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip().rstrip("/"),
-        ollama_model=os.environ.get("OLLAMA_MODEL", "qwen3:4b").strip(),
-        max_upload_mb=int(os.environ.get("MAX_UPLOAD_MB", "500")),
-        ffmpeg_binary=os.environ.get("FFMPEG_BINARY", "").strip(),
+        ai_provider=_get_secret_or_env("AI_PROVIDER", "auto").lower(),
+        gemini_model=_get_secret_or_env("GEMINI_MODEL", "gemini-2.5-flash"),
+        ollama_base_url=_get_secret_or_env("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),
+        ollama_model=_get_secret_or_env("OLLAMA_MODEL", "qwen3:4b"),
+        max_upload_mb=int(_get_secret_or_env("MAX_UPLOAD_MB", "500") or "500"),
+        ffmpeg_binary=_get_secret_or_env("FFMPEG_BINARY", ""),
     )
 
 
 def get_gemini_api_key() -> str:
-    """Read GEMINI_API_KEY strictly from environment (never hardcoded or sent to frontend)."""
+    """Read GEMINI_API_KEY strictly from environment or Streamlit secrets."""
     load_env_file()
-    return os.environ.get("GEMINI_API_KEY", "").strip()
+    return _get_secret_or_env("GEMINI_API_KEY", "")
 
 
 def get_hf_token() -> str:
-    """Read HuggingFace / pyannote auth token strictly from environment."""
+    """Read HuggingFace / pyannote auth token strictly from environment or secrets."""
     load_env_file()
-    return (
-        os.environ.get("HF_TOKEN")
-        or os.environ.get("PYANNOTE_AUTH_TOKEN")
-        or ""
-    ).strip()
+    return _get_secret_or_env("HF_TOKEN") or _get_secret_or_env("PYANNOTE_AUTH_TOKEN")
