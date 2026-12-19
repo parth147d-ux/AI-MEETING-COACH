@@ -21,6 +21,7 @@ from src.coaching.feedback import generate_coaching_report
 from src.coaching.llm_coach import generate_llm_coaching
 from src.coaching.speaker_coach import evaluate_speakers
 from src.nlp.action_items import extract_action_items
+from src.nlp.insights_fallback import extract_offline_insights
 from src.nlp.summarizer import summarize_meeting
 from src.utils.config import get_gemini_api_key, get_settings
 from src.utils.helpers import get_device, is_video_file
@@ -249,6 +250,7 @@ def analyze_transcript_bundle(
         transcript.get("text", ""),
         segments=transcript.get("segments", []),
     )
+    offline_insights = extract_offline_insights(diar["segments"])
     timings["nlp_extraction_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     ocr_result: Dict[str, Any] = {"enabled": False, "status": "skipped", "slides": [], "reason": "OCR disabled."}
@@ -303,6 +305,7 @@ def analyze_transcript_bundle(
         "speech_metrics": speech_metrics,
         "summary_data": summary_data,
         "action_items": action_items,
+        "offline_insights": offline_insights,
         "visual_analysis": visual,
         "cnn_signals": {
             "acoustic": acoustic_cnn or {"enabled": False, "model_type": "pytorch-1d-cnn"},

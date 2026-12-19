@@ -368,6 +368,7 @@ if results:
     posture_analysis = results.get("posture_analysis", {})
     ai_coaching = results.get("ai_coaching", {})
     ai_data = ai_coaching.get("analysis", {}) if ai_coaching.get("enabled") else {}
+    offline_insights = results.get("offline_insights", {})
     transcript = results["transcript"]
     telemetry = results.get("telemetry", {})
 
@@ -606,21 +607,29 @@ if results:
 
         with c_unres:
             st.subheader("Unresolved Questions")
-            unres = ai_data.get("unresolved_questions", [])
+            unres = ai_data.get("unresolved_questions") or offline_insights.get("unresolved_questions", [])
             if unres:
+                if not ai_data.get("unresolved_questions"):
+                    st.caption("Offline heuristic fallback (connect Gemini or Ollama for deep reasoning).")
                 for q in unres:
                     st.markdown(f"- {q}")
             else:
-                st.info("Requires active AI provider (Gemini or Ollama) or none detected.")
+                st.info("No unresolved questions detected.")
 
-        if ai_data.get("important_points"):
+        imp_pts = ai_data.get("important_points") or offline_insights.get("important_points", [])
+        if imp_pts:
             st.subheader("Important Discussion Points")
-            for pt in ai_data["important_points"]:
+            if not ai_data.get("important_points"):
+                st.caption("Offline heuristic fallback based on metrics, decisions, and risk cues.")
+            for pt in imp_pts:
                 st.markdown(f"- {pt}")
 
-        if ai_data.get("strong_and_weak_arguments"):
-            st.subheader("Strong & Weak Arguments (Observed Evidence vs. AI Interpretation)")
-            for arg in ai_data["strong_and_weak_arguments"]:
+        args_list = ai_data.get("strong_and_weak_arguments") or offline_insights.get("strong_and_weak_arguments", [])
+        if args_list:
+            st.subheader("Strong & Weak Arguments (Observed Evidence vs. Interpretation)")
+            if not ai_data.get("strong_and_weak_arguments"):
+                st.caption("Offline heuristic fallback separating concrete metrics from hedged claims.")
+            for arg in args_list:
                 tag = "💪 Strong" if str(arg.get("quality", "")).lower() == "strong" else "⚠️ Weak"
                 with st.container(border=True):
                     st.markdown(f"**{tag} — {arg.get('speaker', 'Speaker')}**")
@@ -636,7 +645,14 @@ if results:
             st.dataframe(pd.DataFrame(ai_actions), width="stretch")
         st.markdown("**Rule-Based Action Items**")
         if action_items:
-            st.dataframe(pd.DataFrame(action_items), width="stretch")
+            df_actions = pd.DataFrame(action_items)
+            st.dataframe(df_actions, width="stretch")
+            st.download_button(
+                "⬇️ Export Action Items (.csv)",
+                data=df_actions.to_csv(index=False),
+                file_name="meeting_action_items.csv",
+                mime="text/csv",
+            )
         else:
             st.info("No explicit action items detected.")
 
