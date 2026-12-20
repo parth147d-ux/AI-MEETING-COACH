@@ -19,6 +19,7 @@ from src.pipeline import (
     compute_file_fingerprint,
 )
 from src.utils.config import get_settings
+from src.utils.exporters import export_segments_to_srt, export_segments_to_txt
 from src.utils.helpers import (
     format_timestamp,
     get_device,
@@ -479,6 +480,21 @@ if results:
 
         with st.expander("Raw Full Transcript"):
             st.write(transcript.get("text", ""))
+
+        if segs:
+            ex1, ex2 = st.columns(2)
+            ex1.download_button(
+                "⬇️ Download Subtitles (.srt)",
+                data=export_segments_to_srt(segs),
+                file_name="meeting_transcript.srt",
+                mime="text/plain",
+            )
+            ex2.download_button(
+                "⬇️ Download Transcript (.txt)",
+                data=export_segments_to_txt(segs),
+                file_name="meeting_transcript.txt",
+                mime="text/plain",
+            )
 
     # 3. Speaker Analysis
     with tab_speakers:
