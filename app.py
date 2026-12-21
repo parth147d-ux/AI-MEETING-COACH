@@ -499,6 +499,14 @@ if results:
     # 3. Speaker Analysis
     with tab_speakers:
         st.subheader("Speaker Diarization & Participation")
+        bt = results.get("balance_and_tone", {})
+        if bt:
+            b1, b2, b3, b4 = st.columns(4)
+            b1.metric("Talk Balance", f"{bt.get('balance_score', 100.0)}/100")
+            b2.metric("Meeting Tone", str(bt.get("tone_label", "neutral")).replace("_", " ").title())
+            b3.metric("Collaborative Cues", bt.get("collaborative_cue_count", 0))
+            b4.metric("Directive Cues", bt.get("directive_cue_count", 0))
+            st.caption(bt.get("balance_note", ""))
         if speaker_reports:
             df_spk = pd.DataFrame(speaker_reports)
             ch_col1, ch_col2 = st.columns(2)
