@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src.coaching.feedback import format_coaching_markdown
+from src.coaching.recap_generator import generate_followup_email, generate_slack_recap
 from src.llm.provider import OllamaProvider
 from src.pipeline import (
     analyze_media,
@@ -456,6 +457,25 @@ if results:
             file_name="meeting_audit_report.json",
             mime="application/json",
         )
+
+        open_qs = ai_data.get("unresolved_questions") or offline_insights.get("unresolved_questions", [])
+        with st.expander("📤 Shareable Slack Recap & Follow-Up Email Draft"):
+            rc1, rc2 = st.tabs(["Slack / Teams", "Follow-Up Email"])
+            slack_text = generate_slack_recap(
+                summary_data,
+                action_items,
+                report,
+                unresolved_questions=open_qs,
+                balance_and_tone=results.get("balance_and_tone"),
+            )
+            email_text = generate_followup_email(
+                summary_data,
+                action_items,
+                report,
+                unresolved_questions=open_qs,
+            )
+            rc1.text_area("Copy-ready Slack / Teams Recap", value=slack_text, height=220)
+            rc2.text_area("Copy-ready Follow-Up Email", value=email_text, height=260)
 
     # 2. Interactive Transcript
     with tab_transcript:
