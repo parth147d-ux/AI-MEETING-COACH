@@ -430,6 +430,20 @@ if results:
                 f"Offline CNN + deterministic coaching active ({ai_coaching.get('reason', 'AI provider off')}{cnn_note})."
             )
 
+        mh = results.get("meeting_health", {})
+        if mh:
+            with st.expander(
+                f"📋 Follow-Through Readiness: {mh.get('readiness_score', 0.0)}/100 ({str(mh.get('status', '')).replace('_', ' ').title()})",
+                expanded=False,
+            ):
+                h1, h2, h3, h4 = st.columns(4)
+                h1.metric("Decisions", mh.get("decision_count", 0))
+                h2.metric("Owner Coverage", f"{mh.get('owner_coverage_pct', 0.0)}%")
+                h3.metric("Deadline Coverage", f"{mh.get('deadline_coverage_pct', 0.0)}%")
+                h4.metric("Open Questions", mh.get("unresolved_question_count", 0))
+                for step in mh.get("checklist", []):
+                    st.markdown(f"- {step}")
+
         col_s, col_p = st.columns(2)
         with col_s:
             st.subheader("Observed Strengths")

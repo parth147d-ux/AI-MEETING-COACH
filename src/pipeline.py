@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 from src.analysis.balance_and_tone import analyze_balance_and_tone
 from src.analysis.filler_detection import detect_fillers
+from src.analysis.meeting_health import evaluate_meeting_health
 from src.analysis.speech_metrics import compute_speech_metrics
 from src.audio.cnn_classifier import (
     classify_acoustic_delivery_cnn,
@@ -253,6 +254,11 @@ def analyze_transcript_bundle(
     )
     offline_insights = extract_offline_insights(diar["segments"])
     balance_and_tone = analyze_balance_and_tone(diar["segments"], spk_reports)
+    meeting_health = evaluate_meeting_health(
+        summary_data=summary_data,
+        action_items=action_items,
+        unresolved_questions=offline_insights.get("unresolved_questions", []),
+    )
     timings["nlp_extraction_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     ocr_result: Dict[str, Any] = {"enabled": False, "status": "skipped", "slides": [], "reason": "OCR disabled."}
@@ -309,6 +315,7 @@ def analyze_transcript_bundle(
         "action_items": action_items,
         "offline_insights": offline_insights,
         "balance_and_tone": balance_and_tone,
+        "meeting_health": meeting_health,
         "visual_analysis": visual,
         "cnn_signals": {
             "acoustic": acoustic_cnn or {"enabled": False, "model_type": "pytorch-1d-cnn"},
