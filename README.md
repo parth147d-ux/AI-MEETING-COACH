@@ -10,6 +10,7 @@
 ![Librosa](https://img.shields.io/badge/Librosa-Acoustic%20DSP-1F77B4?style=flat)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Diarization%20%26%20NLP-F7931E?style=flat&logo=scikitlearn&logoColor=white)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://ai-meeting-coach-hohoho.streamlit.app/)
+[![CI](https://github.com/parth147d-ux/AI-MEETING-COACH/actions/workflows/ci.yml/badge.svg)](https://github.com/parth147d-ux/AI-MEETING-COACH/actions/workflows/ci.yml)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/Unittest-26%20Passed-2EA44F?style=flat)
 
@@ -26,6 +27,11 @@
 - **Stage 3 — Interchangeable LLM Coaching (`src/llm/provider.py`, `src/coaching/llm_coach.py`)**: Seamlessly switches between **Google Gemini API** (reading `GEMINI_API_KEY` strictly from `.env`/environment with HTTP 429 exponential-backoff retries) and **Local Ollama** (3B–4B quantized models like `qwen2.5:3b` for offline execution), producing a grounded 10-point coaching schema that separates observed transcript evidence from AI interpretation.
 - **Stage 4 — Offline Slide OCR & Posture/Gaze-Proxy Analysis (`src/video/ocr_analysis.py`, `src/video/posture_analysis.py`)**: Deduplicates frames before running local **EasyOCR** on slides/screenshots and links extracted text to meeting topics via TF-IDF; runs **MediaPipe** FaceMesh & Pose on evenly subsampled frames with explainable confidence scores and non-judgmental disclaimers.
 - **6 GB VRAM Hardware Optimization (`src/pipeline.py`)**: Explicitly unloads Whisper (`del model; torch.cuda.empty_cache(); gc.collect()`) before running downstream GPU/CPU stages, with automatic CUDA-to-CPU fallback on OOM.
+- **Offline CNN Fallbacks, Readiness Scoring & Shareable Exports**:
+  - `src/audio/cnn_classifier.py` — Lightweight PyTorch 1D/2D CNN acoustic delivery & visual scene classifiers when external LLMs are unavailable.
+  - `src/nlp/insights_fallback.py` — Zero-LLM unresolved question, key-point, and argument cue extraction with `[MM:SS]` citations.
+  - `src/analysis/balance_and_tone.py` & `src/analysis/meeting_health.py` — Speaking-time balance score, collaborative vs. directive tone ratio, and follow-through readiness checklist.
+  - `src/coaching/recap_generator.py` & `src/utils/exporters.py` — Grounded Slack/Teams recaps, follow-up email drafts, and `.srt` / `.vtt` / `.txt` / `.csv` / `.md` / `.json` exports.
 
 ---
 

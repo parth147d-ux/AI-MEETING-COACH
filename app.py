@@ -20,7 +20,11 @@ from src.pipeline import (
     compute_file_fingerprint,
 )
 from src.utils.config import get_settings
-from src.utils.exporters import export_segments_to_srt, export_segments_to_txt
+from src.utils.exporters import (
+    export_segments_to_srt,
+    export_segments_to_txt,
+    export_segments_to_vtt,
+)
 from src.utils.helpers import (
     format_timestamp,
     get_device,
@@ -516,7 +520,7 @@ if results:
             st.write(transcript.get("text", ""))
 
         if segs:
-            ex1, ex2 = st.columns(2)
+            ex1, ex2, ex3 = st.columns(3)
             ex1.download_button(
                 "⬇️ Download Subtitles (.srt)",
                 data=export_segments_to_srt(segs),
@@ -524,6 +528,12 @@ if results:
                 mime="text/plain",
             )
             ex2.download_button(
+                "⬇️ Download WebVTT (.vtt)",
+                data=export_segments_to_vtt(segs),
+                file_name="meeting_transcript.vtt",
+                mime="text/vtt",
+            )
+            ex3.download_button(
                 "⬇️ Download Transcript (.txt)",
                 data=export_segments_to_txt(segs),
                 file_name="meeting_transcript.txt",

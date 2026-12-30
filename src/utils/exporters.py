@@ -36,6 +36,28 @@ def export_segments_to_srt(segments: List[Dict[str, Any]]) -> str:
     return "\n\n".join(blocks) + ("\n" if blocks else "")
 
 
+def _format_vtt_time(seconds: float) -> str:
+    """Format seconds as HH:MM:SS.mmm for WebVTT (.vtt) captions."""
+    return _format_srt_time(seconds).replace(",", ".")
+
+
+def export_segments_to_vtt(segments: List[Dict[str, Any]]) -> str:
+    """Export speaker-labeled transcript segments to valid WebVTT (.vtt) format."""
+    blocks: List[str] = ["WEBVTT"]
+    for seg in segments:
+        text = str(seg.get("text", "")).strip()
+        if not text:
+            continue
+        start = float(seg.get("start", 0.0))
+        end = max(start + 0.5, float(seg.get("end", start + 1.0)))
+        speaker = str(seg.get("speaker", "Speaker 1")).strip()
+        blocks.append(
+            f"{_format_vtt_time(start)} --> {_format_vtt_time(end)}\n"
+            f"<v {speaker}>{text}"
+        )
+    return "\n\n".join(blocks) + "\n" if len(blocks) > 1 else ""
+
+
 def export_segments_to_txt(segments: List[Dict[str, Any]]) -> str:
     """Export speaker-labeled transcript segments to clean timestamped plain text."""
     lines: List[str] = []
